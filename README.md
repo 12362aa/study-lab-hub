@@ -26,3 +26,6 @@ npm start
 ## النشر
 
 المستودع مستقل، وGitHub Actions يشغّل الاختبارات والتدقيق والبناء وفحص المتصفح ثم ينشر Pages من `dist/` باستخدام إعداد GitHub Actions.
+
+- الموقع: https://12362aa.github.io/study-lab-hub/
+- المستودع: https://github.com/12362aa/study-lab-hub
