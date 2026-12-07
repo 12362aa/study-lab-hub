@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1726">
+  <meta name="description" content="بوابة أحمد اليومية للمعامل والمراجعة الذكية">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>بوابة المعامل التعليمية</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">انتقل إلى المحتوى</a>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">∿</span><span><b>بوابة المعامل</b><small>مساحة دراسة واحدة</small></span></a>
+    <nav aria-label="التنقل الرئيسي"><a href="#labs">المواقع</a><a href="#today">جلسة اليوم</a><a href="#review">المراجعة</a></nav>
+    <div class="header-actions"><button id="themeToggle" class="icon-button" type="button" aria-label="تبديل المظهر">☼</button><button id="installButton" class="outline-button" type="button" hidden>ثبّت التطبيق</button></div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <p id="storageWarning" class="storage-warning" role="status" hidden>تعذر حفظ تقدمك على هذا الجهاز. يمكنك متابعة الجلسة، لكن صدّر نسخة من تقدمك قبل إغلاق الصفحة.</p>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy"><p class="eyebrow">مساحتك الدراسية المتصلة</p><h1 id="heroTitle">من التجربة إلى الفهم،<br><em>في مكان واحد.</em></h1><p class="hero-lede">افتح المعمل المناسب، ثم عد إلى جلسة قصيرة تحفظ ما تعلّمته. تقدمك محفوظ على جهازك ولا يُرسل إلى أي خادم.</p><div class="hero-actions"><a class="primary-button" href="#today">ابدأ جلسة اليوم <span>←</span></a><button class="text-button" id="continueButton" type="button">تابع من حيث توقفت <span>↗</span></button></div></div>
+      <div class="hero-orbit" aria-label="ملخص التقدم"><div class="orbit-core"><span id="heroPercent">0%</span><small>بطاقات أتممت مراجعتها</small></div><span class="orbit-dot dot-a">⚡</span><span class="orbit-dot dot-b">∴</span><span class="orbit-dot dot-c">Aa</span><span class="orbit-line line-a"></span><span class="orbit-line line-b"></span></div>
+    </section>
+    <section class="metrics" aria-label="إحصاءاتك"><div class="metric"><span class="metric-icon">◷</span><div><b id="minutesMetric">0</b><small>دقيقة دراسة</small></div></div><div class="metric"><span class="metric-icon">✦</span><div><b id="streakMetric">0</b><small>أيام متتالية</small></div></div><div class="metric"><span class="metric-icon">✓</span><div><b id="doneMetric">0</b><small>مواقع زرتها</small></div></div><div class="metric metric-note"><span class="pulse"></span><div><b>محلي وآمن</b><small>بياناتك على جهازك</small></div></div></section>
+    <section id="labs" class="section-block"><div class="section-heading"><div><p class="eyebrow">اختر مسارك</p><h2>المعامل والمواقع</h2></div><div class="filters"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="ابحث عن مادة أو تجربة" aria-label="ابحث عن مادة أو تجربة"></label><select id="typeFilter" aria-label="تصفية حسب النوع"><option value="all">كل الأنواع</option><option value="lab">معمل</option><option value="study">مراجعة</option></select></div></div><div id="courseGrid" class="course-grid"></div><p id="emptyCourses" class="empty-state" hidden>لم نجد نتيجة بهذه الكلمات. جرّب اسم مادة مختلفًا.</p></section>
+    <section id="today" class="today-section"><div class="today-heading"><div><p class="eyebrow">خطة صغيرة، أثر كبير</p><h2>جلسة اليوم</h2><p>اختر وقتك، وسأرتب لك بطاقات مراجعة مستحقة مع رابط العودة إلى المعمل.</p></div><div class="duration-toggle" role="group" aria-label="مدة الجلسة"><button data-minutes="15" class="active" type="button" aria-pressed="true">15 دقيقة</button><button data-minutes="30" type="button" aria-pressed="false">30 دقيقة</button></div></div><div class="session-card"><div class="session-intro"><span class="session-number" id="sessionCount">01</span><div><b id="sessionTitle">جلسة جاهزة لك</b><p id="sessionDescription">ابدأ الآن لتظهر بطاقات اليوم هنا.</p></div></div><button id="startSession" class="primary-button" type="button">ابدأ الجلسة <span>←</span></button></div><div id="sessionItems" class="session-items" aria-live="polite" aria-relevant="additions text" hidden></div></section>
+    <section id="review" class="section-block review-section"><div class="section-heading"><div><p class="eyebrow">لا تترك المعرفة تتبخر</p><h2>المراجعة الذكية</h2><p>كل إجابة صحيحة تؤجل البطاقة قليلًا، وكل تعثر يعيدها في الوقت المناسب.</p></div><div class="review-summary"><span id="dueCount">0</span><small>بطاقة مستحقة</small></div></div><div id="reviewList" class="review-list"></div></section>
+    <section class="tools-section"><div class="tool-card"><span class="tool-icon">↥</span><div><b>احتفظ بنسخة من تقدمك</b><p>صدّر تقدمك إلى ملف، واستورده على جهاز آخر عند الحاجة.</p></div><div class="tool-actions"><button id="exportButton" class="outline-button" type="button">تصدير</button><button id="importButton" class="outline-button" type="button">استيراد</button><input id="importInput" type="file" accept="application/json" hidden></div></div><div class="tool-card note-card"><span class="tool-icon">✎</span><div><b>فكرة الجلسة القادمة</b><p id="nextIdea">ابدأ بمراجعة بطاقة واحدة، ثم افتح التجربة المرتبطة بها.</p></div></div></section>
+  </main>
+  <footer><span>بوابة المعامل التعليمية</span><span>صُممت لتجمع طريقك، لا لتستبدل المواقع الأصلية.</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

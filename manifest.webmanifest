@@ -1,0 +1,13 @@
+{
+  "name": "بوابة المعامل التعليمية",
+  "short_name": "بوابة المعامل",
+  "description": "مساحة دراسة واحدة للمعامل والمراجعة اليومية",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#091321",
+  "theme_color": "#0b1726",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
