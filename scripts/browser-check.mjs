@@ -161,7 +161,7 @@ try {
       check(layout.viewport === width && layout.document <= width, theme + ' ' + width + ' has horizontal overflow: ' + JSON.stringify(layout));
       const out = [...new Set(layout.targets.filter(({x, right}) => x < -1 || right > width + 1).map(({label}) => label))];
       const small = [...new Set(layout.targets.filter((target) => target.width < 44 || target.height < 44).map(({label, width, height}) => label + ' ' + Math.round(width) + 'x' + Math.round(height)))];
-      check(!out.length, theme + ' ' + width + ' controls outside viewport: ' + out.join(', '));
+      check(!out.length, theme + ' ' + width + ' controls outside viewport: ' + JSON.stringify(layout.targets.filter(({x, right}) => x < -1 || right > width + 1)));
       check(!small.length, theme + ' ' + width + ' controls under 44px: ' + small.join(', '));
     }
     await page.locator('#startSession').tap();
