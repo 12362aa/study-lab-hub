@@ -16,8 +16,14 @@ const executablePath = process.env.HUB_BROWSER || [
 ].find(existsSync);
 assert.ok(executablePath, 'Set HUB_BROWSER to a Chromium-based browser executable.');
 
-const files = ['index.html', 'styles.css', 'sw.js', 'favicon.svg', 'manifest.webmanifest', 'src/app.js', 'src/storage.js', 'src/data.js', 'src/review-session.js'];
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const release = JSON.parse(await readFile(resolve(root, 'dist', 'release.json'), 'utf8'));
+assert.equal(release.schemaVersion, 1, 'Build the site before checking its browser release.');
+assert.ok(Array.isArray(release.files) && release.files.length, 'The release manifest needs payload files.');
+const files = new Set(['release.json', ...release.files.map(({ path }) => {
+  assert.ok(typeof path === 'string' && !path.startsWith('/') && !path.includes('\\') && !path.split('/').some((part) => part === '..' || part === ''), 'Invalid release path: ' + path);
+  return path;
+})]);
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   if (path === '/favicon.ico') { res.writeHead(204).end(); return; }
@@ -27,13 +33,13 @@ const server = createServer(async (req, res) => {
     return;
   }
   const filename = path === '/hub/' ? 'index.html' : path.slice('/hub/'.length);
-  if (!path.startsWith('/hub/') || !files.includes(filename)) {
+  if (!path.startsWith('/hub/') || !files.has(filename)) {
     res.writeHead(404).end();
     return;
   }
   try {
     const bytes = await readFile(resolve(root, 'dist', filename));
-    res.writeHead(200, { 'Content-Type': types[extname(filename)] + '; charset=utf-8' }).end(bytes);
+    res.writeHead(200, { 'Content-Type': types[extname(filename)] || 'application/octet-stream' }).end(bytes);
   } catch {
     res.writeHead(404).end();
   }
@@ -66,6 +72,26 @@ try {
   await page.goto(url);
   await page.waitForFunction(() => document.querySelectorAll('.course-card').length === 5);
   assert.equal(await page.locator('.review-card').count(), 15);
+  assert.equal(await page.locator('.course-card svg.course-scene').count(), 5, 'Each course needs its own original SVG scene.');
+  for (const id of ['physics', 'chemistry', 'biology', 'arabic', 'english']) {
+    assert.equal(await page.locator('.course-card .scene-' + id).count(), 1, id + ' scene is missing or duplicated');
+  }
+  await page.evaluate(() => document.fonts.ready);
+  const fontState = await page.evaluate(() => ({
+    family: getComputedStyle(document.body).fontFamily,
+    faces: [...document.fonts].filter((face) => face.family.replace(/["']/g, '') === 'Tajawal').map((face) => ({ weight: face.weight, status: face.status })),
+  }));
+  check(fontState.family.includes('Tajawal') && ['400', '700'].every((weight) => fontState.faces.some((face) => face.weight === weight && face.status === 'loaded')), 'Local regular/bold Tajawal fonts did not load: ' + JSON.stringify(fontState));
+  async function checkReviewPercent(target = page) {
+    const result = await target.evaluate((key) => {
+      const state = JSON.parse(localStorage.getItem(key) || '{}');
+      const ids = [...new Set([...document.querySelectorAll('#reviewList [data-review]')].map((button) => button.dataset.review))];
+      const reviewed = ids.filter((id) => Object.hasOwn(state.reviews || {}, id)).length;
+      return { actual: document.querySelector('#heroPercent').textContent, expected: `${ids.length ? Math.round(reviewed / ids.length * 100) : 0}%` };
+    }, stateKey);
+    check(result.actual === result.expected, 'Review percent must reflect distinct attempted cards: ' + JSON.stringify(result));
+  }
+  await checkReviewPercent();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller)).catch(async (error) => {
     console.error(await page.evaluate(async () => {
       try {
@@ -96,11 +122,13 @@ try {
   assert.equal(await page.locator('[data-minutes="30"]').getAttribute('aria-pressed'), 'true');
   await page.locator('#startSession').tap();
   await page.locator('#sessionItems [data-understood="false"]').tap();
+  await checkReviewPercent();
   assert.equal(await page.locator('#sessionItems progress').getAttribute('max'), '7');
   await page.waitForTimeout(300);
   await page.locator('#sessionItems summary').tap();
   assert.equal(await page.locator('#sessionItems details').getAttribute('open'), '');
   await page.locator('#sessionItems [data-understood="true"]').tap();
+  await checkReviewPercent();
   await page.clock.setSystemTime(new Date(await page.evaluate(() => Date.now()) + 90000));
   await page.locator('#startSession').tap();
   assert.equal(await page.locator('.session-result').isVisible(), true);

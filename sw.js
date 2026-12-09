@@ -2,7 +2,7 @@ const VERSION = '__BUILD_VERSION__';
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = `study-lab-hub:${SCOPE.pathname}:`;
 const CACHE = `${CACHE_PREFIX}${VERSION}`;
-const SHELL = ['./', './index.html', './styles.css', './favicon.svg', './manifest.webmanifest', './src/app.js', './src/storage.js', './src/data.js', './src/review-session.js'];
+const SHELL = ['./', './index.html', './styles.css', './favicon.svg', './manifest.webmanifest', './src/app.js', './src/storage.js', './src/data.js', './src/review-session.js', './src/assets/fonts/Tajawal-Regular.ttf', './src/assets/fonts/Tajawal-Bold.ttf'];
 const SHELL_URLS = new Set(SHELL.map((path) => new URL(path, SCOPE).href));
 
 self.addEventListener('install', (event) => event.waitUntil(

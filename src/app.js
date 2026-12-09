@@ -24,11 +24,23 @@ function toast(message) {
   const el = $('#toast'); el.textContent = message; el.classList.add('show');
   window.clearTimeout(toast.timer); toast.timer = window.setTimeout(() => el.classList.remove('show'), 2400);
 }
+// رسوم أصلية مبسطة تلمّح إلى أدوات المادة؛ زخرفية ولا تمثل محاكاة علمية.
+function courseScene(id) {
+  const scenes = {
+    physics: '<path class="scene-grid" d="M40 112H320M53 130V22M94 130V22M135 130V22M176 130V22M217 130V22M258 130V22M299 130V22" fill="none" stroke="currentColor" stroke-width="1" opacity=".12"/><path class="scene-flow" d="M44 80C65 80 65 35 86 35S108 115 130 115S152 35 174 35S196 115 218 115S240 35 262 35S284 80 316 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g class="scene-main"><rect x="132" y="49" width="96" height="54" rx="12" fill="var(--bg, #0b1726)" stroke="currentColor" stroke-width="2"/><path d="M148 87A33 33 0 0 1 212 87" fill="none" stroke="currentColor" stroke-width="2"/><path class="scene-sweep" d="M180 87L199 65" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="180" cy="87" r="4" fill="currentColor"/><path d="M154 69l4 5m44-5-4 5m-18-19v7" stroke="currentColor" stroke-width="2"/></g><circle class="scene-particle" cx="86" cy="35" r="5" fill="currentColor"/><circle class="scene-particle" cx="262" cy="35" r="3" fill="currentColor"/>',
+    chemistry: '<path class="scene-grid" d="M45 124H315" stroke="currentColor" stroke-width="2" opacity=".3"/><g class="scene-main"><path d="M114 26h38m-30 0v40l-30 47q-5 11 8 11h66q13 0 8-11l-30-47V26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="scene-flow" d="M109 86q13-5 25 0t25 0l16 28q3 7-7 7h-67q-8 0-4-7Z" fill="currentColor" opacity=".24"/><path d="M115 95h10m23 9h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g class="scene-detail" fill="none" stroke="currentColor" stroke-width="2"><path d="m229 50 27 16v32l-27 16-27-16V66Zm0 0V29m27 37 19-11m-19 43 19 11m-73-43-19-11"/><circle cx="229" cy="29" r="7"/><circle cx="281" cy="52" r="7"/><circle cx="281" cy="112" r="7"/><circle cx="177" cy="52" r="7"/></g><g class="scene-particle" fill="none" stroke="currentColor" stroke-width="2"><circle cx="129" cy="63" r="4"/><circle cx="141" cy="48" r="3"/><circle cx="119" cy="39" r="2"/></g>',
+    biology: '<path class="scene-detail" d="M219 122q-2-48 38-82m-27 54q-14-27-1-41 21 9 19 26m-4-20q2-27 25-30 8 25-12 37" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><g class="scene-main" fill="none" stroke="currentColor"><ellipse cx="123" cy="74" rx="65" ry="46" stroke-width="3"/><ellipse cx="124" cy="73" rx="21" ry="17" stroke-width="2"/><path d="M85 50q-17 9 0 17m66 19q21 3 16 17m-66-2q-19-8-15-18" stroke-width="3" stroke-linecap="round"/><circle class="scene-particle" cx="139" cy="51" r="5" stroke-width="2"/><circle class="scene-particle" cx="78" cy="79" r="4" stroke-width="2"/><path d="M101 124h200l-20-15h-37l-16 8h-49l-15-5h-49Z" opacity=".3" stroke-width="2"/></g><path class="scene-flow" d="m119 58 9 9-10 11 10 11m8-31-9 9 10 11-10 11m-8-22h9m-9 11h9" fill="none" stroke="currentColor" stroke-width="2"/>',
+    arabic: '<g class="scene-main" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M48 44q63-15 126 8v74q-63-23-126-8Zm252 0q-63-15-126 8v74q63-23 126-8Z"/><path d="M174 52v74M62 58q46-9 93 6m-93 8q46-9 93 6m-93 8q46-9 93 6m-93 8q46-9 93 6m34-45q35-11 72-9m-72 23q35-11 72-9m-72 23q27-8 53-8" stroke-width="2" opacity=".6"/></g><path class="scene-detail" d="m239 17 25 9-33 69-18 10 2-21Z" fill="var(--bg, #0b1726)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path class="scene-sweep" d="m215 84 16 11m-5 8q-10 13-25 10" fill="none" stroke="currentColor" stroke-width="2"/><circle class="scene-particle" cx="86" cy="29" r="3" fill="currentColor"/><path class="scene-orbit" d="m116 21 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    english: '<g class="scene-main" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M61 43q0-12 12-12h127q12 0 12 12v50q0 12-12 12h-89l-24 19v-19H73q-12 0-12-12Z"/><path d="M222 58h52q12 0 12 12v39q0 12-12 12h-11v14l-19-14h-31" opacity=".65"/></g><g class="scene-flow" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M92 65v12m13-21v30m13-38v46m13-33v20m13-25v30m13-19v8m13-17v26m13-21v15"/></g><g class="scene-particle" fill="currentColor"><circle cx="237" cy="91" r="3"/><circle cx="251" cy="91" r="3"/><circle cx="265" cy="91" r="3"/></g><path class="scene-orbit" d="m278 24 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+  };
+  return '<svg class="course-scene scene-' + id + '" viewBox="0 0 360 150" aria-hidden="true" focusable="false"><rect class="scene-backdrop" x="15" y="8" width="330" height="134" rx="25" fill="currentColor" opacity=".045"/>' + (scenes[id] || '') + '</svg>';
+}
+
 function renderCourses() {
   const q = normalize($('#searchInput').value.trim());
   const kind = $('#typeFilter').value;
   const filtered = courses.filter((course) => (kind === 'all' || course.kind === kind) && normalize([course.title, course.subtitle, course.detail, ...course.tags].join(' ')).includes(q));
-  $('#courseGrid').innerHTML = filtered.map((course) => `<article class="course-card" style="--course-color:${course.color}"><span class="course-glow"></span><div class="course-top"><span class="course-icon" aria-hidden="true">${course.icon}</span><span class="course-type">${course.kind === 'lab' ? 'معمل تفاعلي' : 'مسار تعلّم'}</span></div><h3>${escapeHtml(course.title)}</h3><p>${escapeHtml(course.detail)}</p><div class="course-meta"><span><strong>${escapeHtml(course.count)}</strong></span><span>${escapeHtml(course.subtitle)}</span></div><a class="course-link" href="${course.url}" target="_blank" rel="noopener noreferrer" data-course="${course.id}">${escapeHtml(course.featured)} <span>↗</span></a></article>`).join('');
+  $('#courseGrid').innerHTML = filtered.map((course) => `<article class="course-card" style="--course-color:${course.color}"><span class="course-glow"></span>${courseScene(course.id)}<div class="course-top"><span class="course-icon" aria-hidden="true">${course.icon}</span><span class="course-type">${course.kind === 'lab' ? 'معمل تفاعلي' : 'مسار تعلّم'}</span></div><h3>${escapeHtml(course.title)}</h3><p>${escapeHtml(course.detail)}</p><div class="course-meta"><span><strong>${escapeHtml(course.count)}</strong></span><span>${escapeHtml(course.subtitle)}</span></div><a class="course-link" href="${course.url}" target="_blank" rel="noopener noreferrer" data-course="${course.id}">${escapeHtml(course.featured)} <span>↗</span></a></article>`).join('');
   $('#emptyCourses').hidden = filtered.length > 0;
 }
 function renderMetrics() {
@@ -36,9 +48,9 @@ function renderMetrics() {
   $('#minutesMetric').textContent = state.minutes;
   $('#doneMetric').textContent = completed;
   $('#streakMetric').textContent = calculateStreak(state.studyDates);
-  const todayCount = dueReviews(state, reviewItems).length;
+  const reviewedCount = reviewItems.filter((item) => Object.hasOwn(state.reviews, item.id)).length;
   const allCount = reviewItems.length;
-  const percent = allCount ? Math.round((allCount - todayCount) / allCount * 100) : 0;
+  const percent = allCount ? Math.round(reviewedCount / allCount * 100) : 0;
   $('#heroPercent').textContent = `${percent}%`;
 }
 function renderReview() {
@@ -185,4 +197,27 @@ $('#installButton').addEventListener('click', async () => { if (!installPrompt) 
 window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); installPrompt = event; $('#installButton').hidden = false; });
 
 applyTheme(); renderCourses(); renderMetrics(); renderReview(); activeSession = prepareSession(); renderSession();
+const motionToggle = $('#motionToggle');
+if (motionToggle) {
+  const motionKey = 'study-lab-hub:motion:v1';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = false;
+  try { paused = localStorage.getItem(motionKey) === 'paused'; } catch {}
+  const applyMotion = () => {
+    const reduced = reducedMotion.matches;
+    document.body.classList.toggle('motion-paused', reduced || paused);
+    motionToggle.disabled = reduced;
+    motionToggle.setAttribute('aria-pressed', String(reduced || paused));
+    motionToggle.textContent = reduced ? 'عرض ثابت حسب النظام' : paused ? 'تشغيل الحركة' : 'إيقاف الحركة';
+    motionToggle.title = reduced ? 'الحركة متوقفة احترامًا لإعداد تقليل الحركة في جهازك.' : paused ? 'استئناف حركة الرسوم' : 'إيقاف حركة الرسوم';
+  };
+  applyMotion();
+  reducedMotion.addEventListener('change', applyMotion);
+  motionToggle.addEventListener('click', () => {
+    if (reducedMotion.matches) return;
+    paused = !paused;
+    applyMotion();
+    try { localStorage.setItem(motionKey, paused ? 'paused' : 'playing'); } catch {}
+  });
+}
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {});

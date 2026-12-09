@@ -228,7 +228,24 @@ test('building unchanged files keeps the worker version, while an application ed
     await appendFile(join(fixture, 'src/app.js'), '\n// Changed application fixture for the next deployment.\n');
     const updated = await build();
     assert.notEqual(updated.currentName, first.currentName, 'a changed app must activate a new cache version');
+    await appendFile(join(fixture, 'src/assets/fonts/Tajawal-Regular.ttf'), 'font fixture change');
+    const fontUpdate = await build();
+    assert.notEqual(fontUpdate.currentName, updated.currentName, 'font edits must invalidate the offline version');
+    const {createHash}=await import('node:crypto');
+    const manifest=JSON.parse(await readFile(join(fixture,'dist/release.json'),'utf8'));
+    for(const file of manifest.files){const bytes=await readFile(join(fixture,'dist',file.path));assert.equal(bytes.length,file.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),file.sha256);}
   } finally {
     await rm(fixture, { recursive: true, force: true });
+  }
+});
+
+test('offline shell includes the local Arabic fonts',async()=>{
+  const {worker,current}=await installedWorker();
+  worker.setNetwork(async()=>{throw new TypeError('offline');});
+  for(const name of ['Tajawal-Regular.ttf','Tajawal-Bold.ttf']){
+    const path='./src/assets/fonts/'+name;
+    assert.ok(await current.match(new URL(path,scope)),'font is precached');
+    const result=await worker.request(path);
+    assert.equal(result.handled,true);assert.equal(result.response.status,200);
   }
 });
