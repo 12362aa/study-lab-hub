@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve,dirname} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=new URL('../dist/',import.meta.url);
-const files=['index.html','styles.css','favicon.svg','manifest.webmanifest','sw.js','src/app.js','src/data.js','src/storage.js','src/review-session.js','src/assets/fonts/Tajawal-Regular.ttf','src/assets/fonts/Tajawal-Bold.ttf','src/assets/fonts/OFL.txt'];
+const files=['index.html','styles.css','favicon.svg','manifest.webmanifest','sw.js','src/app.js','src/posters.js','src/data.js','src/storage.js','src/review-session.js','src/assets/fonts/Tajawal-Regular.ttf','src/assets/fonts/Tajawal-Bold.ttf','src/assets/fonts/OFL.txt'];
 // Validate every release input before replacing the preceding output.
 const sources=new Map();
 for(const file of files){const path=new URL('../'+file,import.meta.url);const info=await lstat(path);if(!info.isFile()||info.isSymbolicLink())throw Error('Invalid release input: '+file);sources.set(file,await readFile(path));}

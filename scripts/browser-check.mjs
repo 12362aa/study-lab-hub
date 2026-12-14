@@ -110,6 +110,32 @@ try {
   check(await page.evaluate(() => document.activeElement.id === 'main-content'), 'Skip link did not move focus to main content');
   const search = page.locator('#searchInput');
   assert.equal(await page.locator('.hall-link[href$="#films"]').count(), 5);
+  const features = {
+    physics: ['#film-1-2', '03:09'], chemistry: ['#film-1-4-100', '18:16'], biology: ['#film-3-7', '19:22'],
+    arabic: ['#film-7-1', '48:23'], english: ['#film-29-1', '14:35'],
+  };
+  assert.equal(await page.locator('#filmCount').innerText(), '٥٦');
+  for (const [id, [hash, time]] of Object.entries(features)) {
+    const link = page.locator('.feature-link[data-course="' + id + '"]');
+    const course = await page.locator('.course-link[data-course="' + id + '"]').getAttribute('href');
+    assert.equal(await link.getAttribute('href'), course + hash);
+    assert.equal(await link.locator('bdi').textContent(), time);
+    assert.ok(await link.locator('.scene-motion').count() > 0);
+  }
+  assert.equal(await page.locator('.scene-motion').evaluateAll(els => els.every(el => getComputedStyle(el).animationName === 'none')), true);
+  assert.equal(await page.locator('.course-card audio, .course-card video').count(), 0);
+  for (const [term, hash, time] of [
+    ['الكسّارة', '#film-1-4-100', '18:16'], ['قصة طه حسين', '#film-7', '48:23'],
+    ['الأيام الجزء الثاني', '#film-7-12', '22:44'], ['قصة الكونت', '#film-29', '14:35'],
+    ['كَسّارة', '#film-1-4-100', '18:16'],
+    ['الأيام', '#film-7', '48:23'], ['إقبال الصبي على الأدب', '#film-7-22', '45:21'],
+    ['THE COUNT OF MONTE CRISTO', '#film-29', '14:35'], ['فجر جديد واختيار يحرر المستقبل', '#film-29-12', '13:23']
+  ]) {
+    await search.fill(term);
+    const hit = page.locator('.film-hit[href$="' + hash + '"]');
+    assert.equal(await hit.count(), 1, term);
+    assert.equal(await hit.locator('bdi[dir="ltr"]').innerText(), time);
+  }
   await search.fill('الفُوجير');
   const fern = page.locator('.film-hit');
   assert.equal(await fern.count(), 1);
@@ -163,14 +189,16 @@ try {
     }
     await page.locator('#startSession').tap();
     await page.locator('#sessionItems summary').tap();
-    for (const width of [320, 375, 390, 768, 1440]) {
+    for (const width of [320, 375, 390, 461, 610, 768, 1061, 1440]) {
       await page.setViewportSize({ width, height: 844 });
       await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
       const layout = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
         overflow: [...document.querySelectorAll('body *')].filter(el => { const r=el.getBoundingClientRect(); return el.getClientRects().length && (r.left < -1 || r.right > innerWidth + 1); }).slice(0,12).map(el => ({ tag: el.tagName, name: el.id || el.className, left: Math.round(el.getBoundingClientRect().left), right: Math.round(el.getBoundingClientRect().right) })),
-        targets: [...document.querySelectorAll('#themeToggle, #startSession, [data-minutes], [data-session-card], #exportButton, #importButton, #searchInput, #typeFilter, .course-link, .hall-link, .hero-actions > *, .topbar nav a, summary')]
+        clipped: [...document.querySelectorAll('.course-card a,.course-top,.feature-caption,.course-card h3')]
+          .filter(el => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map(el => el.className),
+        targets: [...document.querySelectorAll('#themeToggle, #startSession, [data-minutes], [data-session-card], #exportButton, #importButton, #searchInput, #typeFilter, .course-link, .feature-link, .hall-link, .hero-actions > *, .topbar nav a, summary')]
           .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
           .map((el) => {
             const {x, right, width, height} = el.getBoundingClientRect();
@@ -178,6 +206,7 @@ try {
             return {x, right, width, height, label};
           }),
       }));
+      check(!layout.clipped.length, theme + ' ' + width + ' clipped course content: ' + layout.clipped.join(', '));
       check(layout.viewport === width && layout.document <= width, theme + ' ' + width + ' has horizontal overflow: ' + JSON.stringify(layout));
       const out = [...new Set(layout.targets.filter(({x, right}) => x < -1 || right > width + 1).map(({label}) => label))];
       const small = [...new Set(layout.targets.filter((target) => target.width < 44 || target.height < 44).map(({label, width, height}) => label + ' ' + Math.round(width) + 'x' + Math.round(height)))];
@@ -257,6 +286,34 @@ try {
   assert.equal(await other.locator('#sessionItems summary').isVisible(), true);
   console.log('Actual JSON download, keyboard-driven import into fresh profile, reload, rejection, quota failure and offline session checked');
 
+  assert.equal(await other.locator('.feature-link .scene-motion').count() >= 5, true);
+  await other.emulateMedia({ reducedMotion: 'no-preference' });
+  await other.locator('.feature-link[data-course="english"]').scrollIntoViewIfNeeded();
+  await other.waitForFunction(() => {
+    const ship = getComputedStyle(document.querySelector('.vessel'));
+    return ship.animationName === 'sail' && ship.animationPlayState === 'running' &&
+      getComputedStyle(document.querySelector('.meter-arm')).animationPlayState === 'paused';
+  });
+  const pos = await other.locator('.vessel').evaluate(el => getComputedStyle(el).transform);
+  await other.waitForFunction(before => getComputedStyle(document.querySelector('.vessel')).transform !== before, pos);
+  await other.locator('#motionToggle').evaluate(button => button.click());
+  assert.equal(await other.locator('.vessel').evaluate(el => getComputedStyle(el).animationPlayState), 'paused');
+  await other.reload();
+  await other.waitForSelector('.motion-paused .feature-link');
+  await other.evaluate(() => {
+    window.open = href => { window.lastPopup = href; };
+    document.addEventListener('click', e => { if (e.target.closest('a[data-course]')) e.preventDefault(); });
+  });
+  for (const [id, [hash]] of Object.entries(features)) {
+    const cover = other.locator('.feature-link[data-course="' + id + '"]');
+    await cover.focus();
+    await other.keyboard.press('Enter');
+    await other.locator('#continueButton').evaluate(button => button.click());
+    const opened = await other.evaluate(() => window.lastPopup);
+    assert.equal(opened, await cover.getAttribute('href'));
+    assert.ok(opened.endsWith(hash));
+  }
+  console.log('Five animated covers, reduced motion, manual pause, keyboard and offline resume checked');
   const clockCtx = await browser.newContext({ reducedMotion: 'reduce', timezoneId: 'Africa/Cairo' });
   const clockPage = await clockCtx.newPage();
   clockPage.on('pageerror', (err) => errors.push(err.message));
@@ -281,7 +338,7 @@ try {
     console.error(found.join('\n'));
     process.exitCode = 1;
   } else {
-    console.log('All browser checks passed (320, 375, 390, 768, 1440; dark and light).');
+    console.log('All browser checks passed (320, 375, 390, 461, 610, 768, 1061, 1440; dark and light).');
   }
 } finally {
   await browser?.close();
