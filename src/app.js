@@ -1,4 +1,4 @@
-import { courses, courseById, reviewItems } from './data.js';
+import { cinema, courses, courseById, reviewItems } from './data.js';
 import { calculateStreak, dueReviews, exportPayload, importAndSavePayload, loadState, registerStudy, reviewState, saveState } from './storage.js';
 import { answerCurrent, createReviewSession, currentSessionCard, elapsedSessionMinutes, sessionProgress } from './review-session.js';
 
@@ -36,11 +36,79 @@ function courseScene(id) {
   return '<svg class="course-scene scene-' + id + '" viewBox="0 0 360 150" aria-hidden="true" focusable="false"><rect class="scene-backdrop" x="15" y="8" width="330" height="134" rx="25" fill="currentColor" opacity=".045"/>' + (scenes[id] || '') + '</svg>';
 }
 
+const numeral = (n) => n.toLocaleString('ar-EG');
+const halls = new Map(courses.map((course) => {
+  const films = cinema.filter((f) => f.course === course.id);
+  const entries = films.flatMap((film) => {
+    const route = '#film-' + film.n;
+    const names = film.title + ' ' + film.en;
+    return [
+      { course, film, route, title: film.title, words: normalize(names), seconds: film.d },
+      ...film.chapters.map(([seconds, title], i) => ({
+        course, film, route: route + '-' + (i + 1), title, words: normalize(title), seconds, lesson: true,
+      })),
+    ];
+  });
+  return [course.id, { count: films.length, entries, routes: new Set(['#films', ...entries.map((e) => e.route)]) }];
+}));
+
+function hallLink(course) {
+  const count = halls.get(course.id).count;
+  return `<a class="hall-link" href="${course.url}#films" target="_blank" rel="noopener noreferrer" data-course="${course.id}" aria-label="قاعة أفلام ${escapeHtml(course.title)}">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9l5 3-5 3z" stroke-linejoin="round"/></svg>
+    قاعة الأفلام <span>${numeral(count)} ${count > 10 ? 'فيلمًا' : 'أفلام'}</span></a>`;
+}
+
+function timecode(seconds) {
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60];
+  if (seconds >= 3600) parts.unshift(Math.floor(seconds / 3600));
+  return parts.map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+let results = [];
+let shown = 0;
+function moreResults() {
+  const list = $('#filmHits');
+  const page = results.slice(shown, shown + 6);
+  list.insertAdjacentHTML('beforeend', page.map(({ course, film, title, lesson, route, seconds }) => {
+    const subtitle = lesson ? film.title : film.en;
+    return `<a class="film-hit" data-course="${course.id}" href="${course.url}${route}" target="_blank" rel="noopener noreferrer">
+      <span><strong dir="auto">${escapeHtml(title)}</strong><small>${escapeHtml(course.title)}${subtitle ? ' · <bdi>' + escapeHtml(subtitle) + '</bdi>' : ''}</small></span>
+      <span class="hit-time">${lesson ? 'ابدأ عند' : 'مدة الفيلم'} <bdi dir="ltr">${timecode(seconds)}</bdi></span></a>`;
+  }).join(''));
+  if (shown && page.length) list.children[shown].focus();
+  shown += page.length;
+  $('#moreFilms').hidden = shown >= results.length;
+}
+
+function findFilms(q, kind) {
+  results = [];
+  shown = 0;
+  $('#filmHits').replaceChildren();
+  if (q.length >= 2) {
+    const words = q.split(/\s+/);
+    for (const course of courses) {
+      if (kind !== 'all' && kind !== course.kind) continue;
+      for (const hit of halls.get(course.id).entries) {
+        if (words.every((word) => hit.words.includes(word))) results.push(hit);
+      }
+    }
+    const rank = (hit) => normalize(hit.title) === q || normalize(hit.film.en) === q && !hit.lesson ? 0 : hit.words.includes(q) ? 1 : 2;
+    results.sort((a, b) => rank(a) - rank(b));
+  }
+  $('#filmResults').hidden = !results.length;
+  $('#filmHeading').textContent = results.length ? 'في الأفلام (' + numeral(results.length) + ')' : '';
+  if (results.length) moreResults();
+  return new Set(results.map((hit) => hit.course.id));
+}
+$('#moreFilms').addEventListener('click', moreResults);
+
 function renderCourses() {
   const q = normalize($('#searchInput').value.trim());
   const kind = $('#typeFilter').value;
-  const filtered = courses.filter((course) => (kind === 'all' || course.kind === kind) && normalize([course.title, course.subtitle, course.detail, ...course.tags].join(' ')).includes(q));
-  $('#courseGrid').innerHTML = filtered.map((course) => `<article class="course-card" style="--course-color:${course.color}"><span class="course-glow"></span>${courseScene(course.id)}<div class="course-top"><span class="course-icon" aria-hidden="true">${course.icon}</span><span class="course-type">${course.kind === 'lab' ? 'معمل تفاعلي' : 'مسار تعلّم'}</span></div><h3>${escapeHtml(course.title)}</h3><p>${escapeHtml(course.detail)}</p><div class="course-meta"><span><strong>${escapeHtml(course.count)}</strong></span><span>${escapeHtml(course.subtitle)}</span></div><a class="course-link" href="${course.url}" target="_blank" rel="noopener noreferrer" data-course="${course.id}">${escapeHtml(course.featured)} <span>↗</span></a></article>`).join('');
+  const matches = findFilms(q, kind);
+  const filtered = courses.filter((course) => (kind === 'all' || course.kind === kind) && (matches.has(course.id) || normalize([course.title, course.subtitle, course.detail, ...course.tags].join(' ')).includes(q)));
+  $('#courseGrid').innerHTML = filtered.map((course) => `<article class="course-card" style="--course-color:${course.color}"><span class="course-glow"></span>${courseScene(course.id)}<div class="course-top"><span class="course-icon" aria-hidden="true">${course.icon}</span><span class="course-type">${course.kind === 'lab' ? 'معمل تفاعلي' : 'مسار تعلّم'}</span></div><h3>${escapeHtml(course.title)}</h3><p>${escapeHtml(course.detail)}</p><div class="course-meta"><span><strong>${escapeHtml(course.count)}</strong></span><span>${escapeHtml(course.subtitle)}</span></div><a class="course-link" href="${course.url}" target="_blank" rel="noopener noreferrer" data-course="${course.id}">${escapeHtml(course.featured)} <span>↗</span></a>${hallLink(course)}</article>`).join('');
   $('#emptyCourses').hidden = filtered.length > 0;
 }
 function renderMetrics() {
@@ -178,7 +246,11 @@ async function importProgress(file) {
   $('#importInput').value = '';
 }
 function applyTheme() { const light = state.theme === 'light'; document.body.classList.toggle('light', light); $('#themeToggle').textContent = light ? '☾' : '☼'; document.querySelector('meta[name="theme-color"]').content = light ? '#f4f7f7' : '#0b1726'; }
-function normalize(value) { return value.normalize('NFKD').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').toLocaleLowerCase('ar'); }
+function normalize(value) {
+  return value.normalize('NFKD').replace(/[\p{M}ـ]/gu, '').replace(/ى/g, 'ي')
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+}
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]); }
 
 $('#searchInput').addEventListener('input', renderCourses);
@@ -188,8 +260,23 @@ $('#startSession').addEventListener('click', toggleSession);
 document.querySelectorAll('[data-minutes]').forEach((button) => button.addEventListener('click', () => { if (sessionStartedAt) return; duration = Number(button.dataset.minutes); document.querySelectorAll('[data-minutes]').forEach((other) => { const selected = other === button; other.classList.toggle('active', selected); other.setAttribute('aria-pressed', String(selected)); }); activeSession = prepareSession(); sessionFinished = false; renderSession(); }));
 $('#reviewList').addEventListener('click', (event) => { const button = event.target.closest('[data-review]'); if (button) applyReview(button.dataset.review, button.dataset.understood === 'true'); });
 $('#sessionItems').addEventListener('click', (event) => { const button = event.target.closest('[data-session-card]'); if (button) answerSessionCard(button); });
-document.addEventListener('click', (event) => { const link = event.target.closest('[data-course]'); if (!link) return; state.lastCourse = link.dataset.course; state.progress[link.dataset.course] = { ...(state.progress[link.dataset.course] ?? {}), visited: true }; save(); });
-$('#continueButton').addEventListener('click', () => { const course = courseById(state.lastCourse) ?? courses[0]; window.open(course.url, '_blank', 'noopener,noreferrer'); state.progress[course.id] = { ...(state.progress[course.id] ?? {}), visited: true }; save(); });
+function remember(course, hash) {
+  state.lastCourse = course.id;
+  const route = halls.get(course.id).routes.has(hash) ? hash : '';
+  state.progress[course.id] = { ...state.progress[course.id], visited: true, route };
+  save();
+}
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-course]');
+  if (link) remember(courseById(link.dataset.course), link.hash);
+});
+$('#continueButton').addEventListener('click', () => {
+  const course = courseById(state.lastCourse) ?? courses[0];
+  const route = state.progress[course.id]?.route;
+  const hash = halls.get(course.id).routes.has(route) ? route : '';
+  window.open(course.url + hash, '_blank', 'noopener,noreferrer');
+  remember(course, hash);
+});
 $('#exportButton').addEventListener('click', exportProgress);
 $('#importButton').addEventListener('click', () => $('#importInput').click());
 $('#importInput').addEventListener('change', (event) => importProgress(event.target.files[0]));

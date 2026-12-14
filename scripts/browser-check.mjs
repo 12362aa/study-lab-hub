@@ -108,6 +108,26 @@ try {
   assert.equal(await page.locator(':focus').getAttribute('href'), '#main-content');
   await page.keyboard.press('Enter');
   check(await page.evaluate(() => document.activeElement.id === 'main-content'), 'Skip link did not move focus to main content');
+  const search = page.locator('#searchInput');
+  assert.equal(await page.locator('.hall-link[href$="#films"]').count(), 5);
+  await search.fill('الفُوجير');
+  const fern = page.locator('.film-hit');
+  assert.equal(await fern.count(), 1);
+  assert.match(await fern.getAttribute('href'), /biological-geological-laboratory\/#film-3-7$/);
+  assert.equal(await fern.locator('.hit-time bdi').textContent(), '19:22');
+  await page.locator('#typeFilter').selectOption('study');
+  assert.equal(await page.locator('.film-hit').count(), 0);
+  await search.fill('CHATEAU');
+  assert.match(await page.locator('.film-hit').getAttribute('href'), /pace-english\/#film-16$/);
+  await page.locator('#typeFilter').selectOption('all');
+  await search.fill('الكهربي');
+  assert.equal(await page.locator('.film-hit').count(), 6);
+  assert.equal(await page.locator('#moreFilms').isVisible(), false);
+  await search.fill('التيار');
+  assert.equal(await page.locator('.film-hit').count(), 6);
+  await page.locator('#moreFilms').tap();
+  assert.ok(await page.locator('.film-hit').count() > 6);
+  assert.equal(await page.locator('.film-hit').nth(6).evaluate(el => el === document.activeElement), true);
   await page.locator('#searchInput').fill('كيمياء');
   assert.equal(await page.locator('.course-card').count(), 1);
   await page.locator('#searchInput').fill('لا توجد نتيجة');
@@ -150,7 +170,7 @@ try {
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
         overflow: [...document.querySelectorAll('body *')].filter(el => { const r=el.getBoundingClientRect(); return el.getClientRects().length && (r.left < -1 || r.right > innerWidth + 1); }).slice(0,12).map(el => ({ tag: el.tagName, name: el.id || el.className, left: Math.round(el.getBoundingClientRect().left), right: Math.round(el.getBoundingClientRect().right) })),
-        targets: [...document.querySelectorAll('#themeToggle, #startSession, [data-minutes], [data-session-card], #exportButton, #importButton, #searchInput, #typeFilter, .course-link, .hero-actions > *, .topbar nav a, summary')]
+        targets: [...document.querySelectorAll('#themeToggle, #startSession, [data-minutes], [data-session-card], #exportButton, #importButton, #searchInput, #typeFilter, .course-link, .hall-link, .hero-actions > *, .topbar nav a, summary')]
           .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
           .map((el) => {
             const {x, right, width, height} = el.getBoundingClientRect();

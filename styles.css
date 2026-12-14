@@ -187,3 +187,30 @@ body.motion-paused *,body.motion-paused *::before,body.motion-paused *::after{an
 .motion-button:disabled::before{width:9px;height:9px;border:0;border-radius:2px;background:currentColor}
 @media(max-width:460px){.motion-button{padding-inline:9px;font-size:13px}.network-bottom{gap:7px;flex-wrap:wrap}}
 @media(min-width:761px) and (max-width:900px){.hero{grid-template-columns:minmax(0,1fr);gap:32px;padding:50px 20px 34px}.hero-copy{max-width:620px}.hero-network{width:min(100%,570px);justify-self:center}.network-art{max-height:400px}}
+
+/* بوابة العرض والانتقال إلى بداية الدرس */
+.hall-link,.film-hit{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;border-radius:14px;line-height:1.55}
+.hall-link{padding:8px 14px;margin-top:7px;min-height:48px;font-weight:700;font-size:16px}
+.hall-link svg{color:var(--course-color);flex-shrink:0}
+.hall-link span{margin-inline-start:auto;color:var(--muted);font-size:14px}
+.hall-link:hover,.hall-link:focus-visible{background:color-mix(in srgb,var(--course-color) 10%,var(--panel))}
+.film-results{margin:-6px 0 24px;padding:18px 22px;background:var(--panel);border:1px solid var(--edge-strong);border-radius:22px}
+.film-heading,.film-hit{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.film-heading{flex-wrap:wrap;margin-bottom:10px;gap:4px 14px}
+.film-heading h3{color:var(--teal);font-size:21px;margin:0}
+.film-heading span,.film-hit small{font-size:15px;color:var(--muted)}
+.film-hit{min-height:56px;padding:11px 12px;font-size:18px;overflow-wrap:anywhere}
+.film-hit:hover,.film-hit:focus-visible{background:var(--panel-2)}
+.film-hit small{display:block}
+.film-hit strong{unicode-bidi:isolate}
+.film-hit+.film-hit{border-top:1px solid var(--edge)}
+.hit-time{flex:none;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:15px}
+.hit-time bdi{color:var(--teal);padding:3px 9px 1px;border:1px solid var(--edge-strong);border-radius:10px;font-weight:700;font-variant-numeric:tabular-nums}
+#moreFilms{margin:10px auto 0;display:flex}
+@media(max-width:620px){
+  .film-results{padding:13px}
+  .hit-time{flex-direction:column;gap:3px;font-size:14px}
+  .film-hit{padding:10px 2px;gap:9px;font-size:16px}
+  .film-hit small,.film-heading span{font-size:14px}
+  .hall-link{padding-inline:9px}
+}
